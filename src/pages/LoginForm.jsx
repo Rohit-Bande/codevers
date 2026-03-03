@@ -1,83 +1,66 @@
-import { Field, Form, Formik, ErrorMessage } from "formik";
-import * as yup from "yup";
 import React, { useState } from "react";
-import Dasboard from "./Dashboard";
-
-// let loginValidationSehema = yup.object().shape({
-//   email: yup.string().email().matches("/^(?!.*@[^,]*,)/"),
-//   password: yup
-//     .string()
-//     .required("Please Enter your password")
-//     .matches(
-//       "^(?=.*[A-Za-z])(?=.*d)(?=.*[@$!%*#?&])[A-Za-zd@$!%*#?&]{8,}$",
-//       "Must Contain 8 Characters, One Uppercase, One Lowercase, One Number and one special case Character",
-//     ),
-// });
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import * as Yup from "yup";
+import { useNavigate } from "react-router-dom";
 
 const LoginForm = () => {
-  const [validUser, setValidUser] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-  const handleSubmit = (data) => {
-    localStorage.setItem("email", JSON.stringify(data.email));
-    localStorage.setItem("password", JSON.stringify(data.password));
+  const validationSchema = Yup.object({
+    email: Yup.string()
+      .email("Invalid email format")
+      .required("Email is required"),
+    password: Yup.string()
+      .min(6, "Password must be at least 6 characters")
+      .required("Password is required"),
+  });
 
+  const handleSubmit = (values) => {
     if (
-      localStorage.getItem("email", JSON.parse(data.email)) ===
-        "rohit@gmail.com" &&
-      localStorage.getItem("password", JSON.parse(data.password)) === "password"
+      values.email === "rohit@gmail.com" &&
+      values.password === "password123"
     ) {
-      console.log("click");
-      setValidUser(true);
+      localStorage.setItem("token", "dummy-auth-token");
+      setError("");
+      navigate("/dashboard");
+    } else {
+      setError("Invalid email or password");
     }
   };
 
   return (
-    <>
-      <div>
-        <Formik
-          //   validationSchema={loginValidationSehema}
-          initialValues={{ email: "", password: "" }}
-          onSubmit={(values, { resetForm }) => {
-            console.log(values);
-            handleSubmit(values);
-            resetForm();
-          }}
-        >
-          {({ errors }) => (
-            <Form className="flex justify-center items-center h-screen">
-              <div className="w-100 flex flex-col gap-5 bg-amber-300 p-10">
-                <div className=" flex justify-between">
-                  <label htmlFor="email">Email</label>
-                  <Field className="border" name="email" />
-                </div>
-                {/* {errors && (
-                  <p className="text-red-500 flex justify-end">
-                    {errors.email}
-                  </p>
-                )} */}
-                <div className="flex justify-between">
-                  <label htmlFor="password">Password</label>
-                  <Field type="password" className="border" name="password" />
-                </div>
-                {/* {errors && (
-                  <p className="text-red-500 flex justify-end">
-                    {errors.password}
-                  </p>
-                )} */}
+    <div className="flex justify-center items-center h-screen">
+      <Formik
+        initialValues={{ email: "", password: "" }}
+        validationSchema={validationSchema}
+        onSubmit={handleSubmit}
+      >
+        <Form className="bg-amber-200 p-10 flex flex-col gap-4 w-80">
+          <div>
+            <label>Email</label>
+            <Field name="email" className="border w-full" />
+            <ErrorMessage name="email" component="p" className="text-red-500" />
+          </div>
 
-                <div className="text-center">
-                  <button className="border px-2 mt-3 cursor-pointer">
-                    Login
-                  </button>
-                </div>
-              </div>
-            </Form>
-          )}
-        </Formik>
-      </div>
+          <div>
+            <label>Password</label>
+            <Field type="password" name="password" className="border w-full" />
+            <ErrorMessage
+              name="password"
+              component="p"
+              className="text-red-500"
+            />
+          </div>
 
-      <Dasboard />
-    </>
+          {error && <p className="text-red-600">{error}</p>}
+
+          <button type="submit" className="bg-blue-500 text-white py-1">
+            Login
+          </button>
+        </Form>
+      </Formik>
+    </div>
   );
 };
 
